@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pubg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LootVault | UC, Diamonds & Escrow Gaming Marketplace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root,
+    [data-theme="pubg"] {
+      --bg-page: #0b0e14; --bg-surface: #141923; --bg-surface-alt: #1c2331;
+      --text-primary: #f8fafc; --text-secondary: #94a3b8;
+      --accent: #f59e0b; --accent-contrast: #140d02;
+      --accent-glow: rgba(245, 158, 11, 0.28); --border-color: rgba(245, 158, 11, 0.25);
+    }
+    [data-theme="freefire"] {
+      --bg-page: #06101c; --bg-surface: #0c1b2e; --bg-surface-alt: #132842;
+      --text-primary: #f0f9ff; --text-secondary: #7dd3fc;
+      --accent: #00d2ff; --accent-contrast: #031926;
+      --accent-glow: rgba(0, 210, 255, 0.28); --border-color: rgba(0, 210, 255, 0.28);
+    }
+    [data-theme="valorant"] {
+      --bg-page: #11090c; --bg-surface: #1c1015; --bg-surface-alt: #29171e;
+      --text-primary: #fff1f2; --text-secondary: #fda4af;
+      --accent: #ff4655; --accent-contrast: #ffffff;
+      --accent-glow: rgba(255, 70, 85, 0.3); --border-color: rgba(255, 70, 85, 0.3);
+    }
+    [data-theme="light"] {
+      --bg-page: #f1f5f9; --bg-surface: #ffffff; --bg-surface-alt: #e2e8f0;
+      --text-primary: #0f172a; --text-secondary: #475569;
+      --accent: #2563eb; --accent-contrast: #ffffff;
+      --accent-glow: rgba(37, 99, 235, 0.2); --border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    body {
+      background-color: var(--bg-page); color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .sub-text { color: var(--text-secondary) !important; }
+    .accent-text { color: var(--accent) !important; }
+    .tiny { font-size: 0.72rem; }
+
+    .store-nav { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); backdrop-filter: blur(10px); }
+    .brand-logo { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--accent-contrast); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 14px var(--accent-glow); }
+    .brand-title { color: var(--text-primary); letter-spacing: 0.5px; }
+    .nav-link { color: var(--text-secondary) !important; font-weight: 600; font-size: 0.88rem; }
+    .nav-link.active, .nav-link:hover { background: var(--accent-glow) !important; color: var(--accent) !important; }
+    .accent-badge { background: var(--accent); color: var(--accent-contrast); }
+    .theme-switcher { background: var(--bg-surface-alt); border: 1px solid var(--border-color); }
+    .theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.15s; }
+    .theme-dot:hover, .theme-dot.active { transform: scale(1.2); border-color: var(--text-primary); }
+
+    .store-hero { background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-page) 100%); border-bottom: 1px solid var(--border-color); }
+    .promo-pill { background: var(--accent-glow); color: var(--accent); border: 1px solid var(--border-color); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .schematic-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .flow-node { flex: 1; }
+    .flow-icon { width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+    .flow-arrow { color: var(--accent); font-size: 1.1rem; }
+
+    /* Game tiles */
+    .game-banner { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.25s ease; position: relative; height: 100%; }
+    .game-banner:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .game-banner.active { border-color: var(--accent); box-shadow: 0 0 22px var(--accent-glow); }
+    .banner-cover { height: 115px; width: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .banner-cover svg, .banner-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .banner-overlay-badge { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); }
+    .banner-footer { padding: 0.75rem 0.9rem; display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); }
+
+    /* Game detail modal */
+    .game-hero { height: 170px; position: relative; overflow: hidden; border-radius: 14px 14px 0 0; }
+    .game-hero svg, .game-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .game-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-surface) 0%, transparent 65%); }
+    .game-hero .btn-close { position: absolute; top: 12px; right: 12px; z-index: 3; background-color: rgba(255,255,255,0.8); border-radius: 50%; padding: 8px; }
+    .game-hero-title { position: absolute; left: 20px; bottom: 10px; z-index: 2; }
+    .stat-chip { background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.5rem 0.75rem; text-align: center; height: 100%; }
+    .stat-chip .v { font-weight: 800; color: var(--accent); }
+    .step-item { display: flex; gap: 0.7rem; align-items: flex-start; margin-bottom: 0.6rem; }
+    .step-num { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+    .mini-pack { background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.55rem 0.8rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: border-color .15s; }
+    .mini-pack:hover { border-color: var(--accent); }
+    .faq-q { background: var(--bg-surface-alt) !important; color: var(--text-primary) !important; font-size: 0.88rem; box-shadow: none !important; }
+    .accordion-item { background: transparent; border-color: var(--border-color); }
+    .accordion-body { background: var(--bg-surface); color: var(--text-secondary); font-size: 0.85rem; }
+    .feature-tag { display: inline-block; background: var(--accent-glow); color: var(--accent); border: 1px solid var(--border-color); border-radius: 999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 700; margin: 0 4px 4px 0; }
+
+    .store-card { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 14px; }
+    .store-input { background-color: var(--bg-surface-alt) !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+    .uc-pack-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.1rem; height: 100%; display: flex; flex-direction: column; justify-content: space-between; position: relative; cursor: pointer; transition: all 0.2s ease; }
+    .uc-pack-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 24px var(--accent-glow); }
+    .pack-ribbon { position: absolute; top: 10px; right: 10px; background: var(--accent); color: var(--accent-contrast); font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 6px; }
+    .pack-artwork { width: 64px; height: 64px; border-radius: 14px; background: var(--accent-glow); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; border: 1px solid var(--border-color); }
+    .btn-accent { background: var(--accent); color: var(--accent-contrast); border: none; }
+    .btn-accent:hover { opacity: 0.9; color: var(--accent-contrast); }
+    .gateway-row { display: flex; align-items: center; gap: 0.6rem; background: var(--bg-surface-alt); padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; }
+    .chat-area { height: 240px; overflow-y: auto; background: var(--bg-surface-alt); border-radius: 10px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .chat-msg { background: var(--bg-surface); border: 1px solid var(--border-color); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.85rem; }
+    .star-btn { font-size: 1.75rem; cursor: pointer; color: #64748b; transition: transform 0.15s, color 0.15s; }
+    .star-btn.selected, .star-btn:hover { color: #f59e0b; transform: scale(1.15); }
+    .timer-pill { font-family: monospace; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; }
+
+    /* Admin Dashboard Styles */
+    .kpi-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.1rem; height: 100%; }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-glow); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .role-gate-card { background: var(--bg-surface-alt); border: 2px solid var(--border-color); border-radius: 14px; padding: 1rem; cursor: pointer; transition: all 0.2s ease; text-align: center; height: 100%; }
+    .role-gate-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px var(--accent-glow); }
+    .admin-table { color: var(--text-primary) !important; --bs-table-bg: transparent; --bs-table-border-color: var(--border-color); }
+    .admin-table th { color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; }
+    .activity-item { background: var(--bg-surface-alt); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.6rem 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg sticky-top store-nav px-3 py-2">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <div class="brand-logo"><i class="bi bi-shield-fill-check"></i></div>
+        <div>
+          <span class="fw-bold fs-4 brand-title">LOOTVAULT</span>
+          <span class="d-block sub-text" style="font-size: 0.68rem; margin-top: -5px;">DIRECT TOP-UP & ESCROW MARKET</span>
+        </div>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1" id="nav-tabs">
+          <li class="nav-item"><button class="nav-link active px-3 rounded-pill" data-view="view-store"><i class="bi bi-gem me-1"></i> Top-Up Store</button></li>
+          <li class="nav-item"><button class="nav-link px-3 rounded-pill" data-view="view-orders"><i class="bi bi-safe2 me-1"></i> Escrow Orders <span class="badge accent-badge ms-1" id="badge-orders">1</span></button></li>
+          <li class="nav-item"><button class="nav-link px-3 rounded-pill" data-view="view-sell"><i class="bi bi-plus-circle me-1"></i> Seller Hub</button></li>
+          <li class="nav-item"><button class="nav-link px-3 rounded-pill" data-view="view-disputes"><i class="bi bi-shield-exclamation me-1"></i> Disputes <span class="badge bg-danger ms-1" id="badge-disputes">0</span></button></li>
+          <li class="nav-item d-none" id="admin-nav-item"><button class="nav-link px-3 rounded-pill text-warning" data-view="view-admin"><i class="bi bi-speedometer2 me-1"></i> Admin Dashboard</button></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 flex-wrap mt-2 mt-lg-0">
+          <div class="theme-switcher d-flex align-items-center gap-1 px-2 py-1 rounded-pill" title="Switch Store Theme">
+            <span class="small sub-text px-1"><i class="bi bi-palette-fill"></i></span>
+            <button class="theme-dot active" data-set-theme="pubg" style="background:#f59e0b;" title="Gold"></button>
+            <button class="theme-dot" data-set-theme="freefire" style="background:#00d2ff;" title="Cyber Blue"></button>
+            <button class="theme-dot" data-set-theme="valorant" style="background:#ff4655;" title="Crimson"></button>
+            <button class="theme-dot" data-set-theme="light" style="background:#f8fafc; border:1px solid #94a3b8;" title="Daylight"></button>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="reset-demo-btn" title="Reset Demo Storage"><i class="bi bi-arrow-counterclockwise"></i></button>
+          <button class="btn btn-sm btn-accent rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#roleModal">
+            <i class="bi bi-person-check-fill me-1"></i> <span id="active-role-text">Buyer</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="store-hero py-4 mb-4">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="promo-pill mb-2 d-inline-block"><i class="bi bi-lightning-charge-fill me-1"></i> JAZZCASH • EASYPAISA • RAAST SUPPORTED</span>
+          <h1 class="display-6 fw-bold mb-2">Instant <span class="accent-text">PUBG UC</span> & <span class="accent-text">Free Fire Diamonds</span></h1>
+          <p class="sub-text mb-3">Enter your Player UID, pick a pack, and pay locally. LootVault holds your PKR in Escrow until the UC or Diamonds arrive in your game mailbox. Tap any game tile below for full details.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="schematic-box p-3">
+            <div class="small fw-bold text-uppercase accent-text mb-2 text-center"><i class="bi bi-diagram-3-fill me-1"></i> Escrow Protection Schematic</div>
+            <div class="d-flex align-items-center justify-content-between text-center">
+              <div class="flow-node"><div class="flow-icon"><i class="bi bi-wallet2"></i></div><div class="small fw-bold">1. Lock PKR</div><div class="tiny sub-text">JazzCash / EasyPaisa</div></div>
+              <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+              <div class="flow-node"><div class="flow-icon"><i class="bi bi-gem"></i></div><div class="small fw-bold">2. UID Top-Up</div><div class="tiny sub-text">Instant Delivery</div></div>
+              <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+              <div class="flow-node"><div class="flow-icon"><i class="bi bi-shield-check"></i></div><div class="small fw-bold">3. Release</div><div class="tiny sub-text">Buyer Confirms</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container pb-5">
+
+    <!-- VIEW 1: STORE -->
+    <section id="view-store" class="app-view">
+      <!-- Game tiles: click opens the game's info panel -->
+      <div class="row g-3 mb-4" id="game-tiles">
+        <div class="col-6 col-md-3">
+          <div class="game-banner active" data-game="PUBG Mobile" data-auto-theme="pubg" role="button" tabindex="0">
+            <div class="banner-cover" data-cover="PUBG Mobile">
+              <span class="banner-overlay-badge">🔥 TOP SELLER</span>
+              <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+                <defs><linearGradient id="pubgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+                <rect width="320" height="130" fill="url(#pubgGrad)"/>
+                <circle cx="265" cy="25" r="55" fill="rgba(255,255,255,0.1)"/>
+                <circle cx="245" cy="70" r="36" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-dasharray="10 5"/>
+                <line x1="245" y1="26" x2="245" y2="114" stroke="#fde68a" stroke-width="2"/>
+                <line x1="201" y1="70" x2="289" y2="70" stroke="#fde68a" stroke-width="2"/>
+                <polygon points="65,32 95,48 95,82 65,98 35,82 35,48" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.5"/>
+                <text x="50" y="72" font-family="sans-serif" font-weight="900" font-size="20" fill="#451a03">UC</text>
+              </svg>
+            </div>
+            <div class="banner-footer">
+              <div><div class="fw-bold small">PUBG Mobile</div><div class="tiny accent-text">UC Top-Up</div></div>
+              <i class="bi bi-chevron-right accent-text"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="game-banner" data-game="Free Fire" data-auto-theme="freefire" role="button" tabindex="0">
+            <div class="banner-cover" data-cover="Free Fire">
+              <span class="banner-overlay-badge">💎 +10% BONUS</span>
+              <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+                <defs><linearGradient id="ffGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#082f49"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#00d2ff"/></linearGradient></defs>
+                <rect width="320" height="130" fill="url(#ffGrad)"/>
+                <polygon points="250,10 310,130 190,130" fill="rgba(255,255,255,0.08)"/>
+                <polygon points="52,32 88,32 106,56 70,102 34,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
+                <polyline points="34,56 106,56" stroke="#e0f2fe" stroke-width="2"/>
+                <polyline points="52,32 70,56 88,32" fill="none" stroke="#e0f2fe" stroke-width="2"/>
+                <polyline points="54,56 70,102 86,56" fill="none" stroke="#e0f2fe" stroke-width="2"/>
+                <path d="M235 95 C220 75, 240 55, 232 35 C252 48, 265 68, 252 95 Z" fill="#bae6fd" opacity="0.75"/>
+              </svg>
+            </div>
+            <div class="banner-footer">
+              <div><div class="fw-bold small">Free Fire</div><div class="tiny accent-text">Diamonds Direct</div></div>
+              <i class="bi bi-chevron-right accent-text"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="game-banner" data-game="Valorant" data-auto-theme="valorant" role="button" tabindex="0">
+            <div class="banner-cover" data-cover="Valorant">
+              <span class="banner-overlay-badge">⚡ INSTANT PIN</span>
+              <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+                <defs><linearGradient id="valGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f0910"/><stop offset="55%" stop-color="#9f1239"/><stop offset="100%" stop-color="#ff4655"/></linearGradient></defs>
+                <rect width="320" height="130" fill="url(#valGrad)"/>
+                <polygon points="40,100 70,30 100,100 70,82" fill="#fff1f2"/>
+                <circle cx="70" cy="64" r="8" fill="#9f1239"/>
+                <line x1="180" y1="0" x2="260" y2="130" stroke="rgba(255,255,255,0.15)" stroke-width="18"/>
+                <line x1="220" y1="0" x2="300" y2="130" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+              </svg>
+            </div>
+            <div class="banner-footer">
+              <div><div class="fw-bold small">Valorant</div><div class="tiny accent-text">VP & Gift Codes</div></div>
+              <i class="bi bi-chevron-right accent-text"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="game-banner" data-game="All" data-auto-theme="pubg" role="button" tabindex="0">
+            <div class="banner-cover" data-cover="All">
+              <span class="banner-overlay-badge">🎮 FULL CATALOG</span>
+              <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+                <defs><linearGradient id="allGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#4338ca"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+                <rect width="320" height="130" fill="url(#allGrad)"/>
+                <rect x="38" y="42" width="68" height="44" rx="18" fill="none" stroke="#ddd6fe" stroke-width="3"/>
+                <line x1="56" y1="56" x2="56" y2="72" stroke="#ddd6fe" stroke-width="3"/>
+                <line x1="48" y1="64" x2="64" y2="64" stroke="#ddd6fe" stroke-width="3"/>
+                <circle cx="86" cy="59" r="3.5" fill="#ddd6fe"/><circle cx="93" cy="68" r="3.5" fill="#ddd6fe"/>
+                <circle cx="245" cy="65" r="34" fill="rgba(255,255,255,0.1)"/>
+                <text x="223" y="72" font-family="sans-serif" font-weight="800" font-size="18" fill="#ede9fe">ALL</text>
+              </svg>
+            </div>
+            <div class="banner-footer">
+              <div><div class="fw-bold small">All Games & Keys</div><div class="tiny accent-text">PUBG, FF, Val, CS2</div></div>
+              <i class="bi bi-chevron-right accent-text"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="tiny fw-bold text-uppercase sub-text mb-1">Step 1: Player UID / Account ID</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text store-input"><i class="bi bi-person-badge"></i></span>
+              <input type="text" id="uid-input" class="form-control store-input" value="5148293041" placeholder="Enter Player UID..." />
+              <button type="button" id="check-uid-btn" class="btn btn-accent fw-bold">Verify</button>
+            </div>
+            <small id="uid-badge" class="tiny accent-text fw-bold d-block mt-1">IGN: Hamza_OP (Verified ✓)</small>
+          </div>
+          <div class="col-md-3">
+            <label class="tiny fw-bold text-uppercase sub-text mb-1">Search UC, Diamonds, Skins</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text store-input"><i class="bi bi-search"></i></span>
+              <input type="text" id="search-input" class="form-control store-input" placeholder="e.g., Glacier, 600 UC, Pass..." />
+            </div>
+            <small class="tiny sub-text d-block mt-1">Instant live filtering</small>
+          </div>
+          <div class="col-md-3">
+            <label class="tiny fw-bold text-uppercase sub-text mb-1">Item Category</label>
+            <select id="category-select" class="form-select form-select-sm store-input">
+              <option value="All">All Categories (Currency, Accounts, Keys)</option>
+              <option value="Currency">In-Game Currency (UC / Diamonds / VP)</option>
+              <option value="Account">Verified Gaming Accounts</option>
+              <option value="Key">Redeem Codes & Game Keys</option>
+            </select>
+            <small class="tiny sub-text d-block mt-1">Filter by asset type</small>
+          </div>
+          <div class="col-md-3">
+            <label class="tiny fw-bold text-uppercase sub-text mb-1">Max Budget: <span class="accent-text">PKR <span id="budget-label">25,000</span></span></label>
+            <input type="range" id="budget-range" class="form-range" min="250" max="25000" step="250" value="25000" />
+            <small class="tiny sub-text d-block">Slide to filter price range</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-bold mb-0" id="grid-heading">PUBG Mobile packs</h5>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="open-game-info-btn"><i class="bi bi-info-circle me-1"></i> Game info</button>
+      </div>
+      <div class="row g-3" id="store-grid"></div>
+    </section>
+
+    <!-- VIEW 2: ORDERS -->
+    <section id="view-orders" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h4 class="fw-bold mb-0">Escrow Transaction Tracker</h4>
+          <p class="small sub-text mb-0">Funds auto-release after 24h unless disputed. Click Receipt to view/print proof.</p>
+        </div>
+      </div>
+      <div id="orders-wrapper" class="d-flex flex-column gap-3"></div>
+    </section>
+
+    <!-- VIEW 3: SELLER HUB -->
+    <section id="view-sell" class="app-view d-none">
+      <div class="row g-4 justify-content-center">
+        <div class="col-lg-4">
+          <div class="store-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h5 class="fw-bold mb-0"><i class="bi bi-patch-check-fill accent-text me-1"></i> Seller KYC Status</h5>
+              <span id="kyc-status-badge" class="badge bg-success">Verified ✓</span>
+            </div>
+            <p class="small sub-text">To prevent fraud, sellers verify CNIC/Student ID and mobile number before listing accounts or currency.</p>
+            <form id="kyc-form" class="d-flex flex-column gap-2">
+              <div><label class="tiny sub-text">Seller Store Name</label><input type="text" id="kyc-store-name" class="form-control form-control-sm store-input" value="ProKeys_PK" required /></div>
+              <div><label class="tiny sub-text">CNIC / ID Document Upload</label><input type="file" id="kyc-doc" class="form-control form-control-sm store-input" /></div>
+              <button type="submit" class="btn btn-sm btn-outline-secondary mt-2">Update KYC Verification</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="store-card p-4">
+            <h4 class="fw-bold mb-1">Publish UC, Diamonds, or Account</h4>
+            <p class="small sub-text mb-3">Switch role to <strong>Verified Seller</strong> in the top-right to list items.</p>
+            <form id="seller-form" class="row g-3">
+              <div class="col-md-6"><label class="small sub-text">Game</label>
+                <select id="new-game" class="form-select store-input"><option value="PUBG Mobile">PUBG Mobile</option><option value="Free Fire">Free Fire</option><option value="Valorant">Valorant</option><option value="CS2">CS2</option></select></div>
+              <div class="col-md-6"><label class="small sub-text">Type</label>
+                <select id="new-type" class="form-select store-input"><option value="Currency">Currency (UC / Diamonds / VP)</option><option value="Account">Gaming Account</option><option value="Key">Redeem Code / Key</option></select></div>
+              <div class="col-md-8"><label class="small sub-text">Title</label><input type="text" id="new-title" class="form-control store-input" placeholder="e.g., 1800 + 300 Bonus UC" required /></div>
+              <div class="col-md-4"><label class="small sub-text">Bonus Tag</label><input type="text" id="new-bonus" class="form-control store-input" placeholder="+300 UC" /></div>
+              <div class="col-md-6"><label class="small sub-text">Price (PKR)</label><input type="number" id="new-price" class="form-control store-input" placeholder="6800" required /></div>
+              <div class="col-md-6"><label class="small sub-text">Description</label><input type="text" id="new-desc" class="form-control store-input" placeholder="Instant UID top-up" required /></div>
+              <div class="col-12"><button type="submit" class="btn btn-accent fw-bold w-100">Publish Verified Listing</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: DISPUTES -->
+    <section id="view-disputes" class="app-view d-none">
+      <h4 class="fw-bold mb-3">Dispute Resolution Center (Admin Moderation)</h4>
+      <div id="disputes-wrapper" class="d-flex flex-column gap-3"></div>
+    </section>
+
+    <!-- VIEW 5: ADMIN MANAGEMENT DASHBOARD -->
+    <section id="view-admin" class="app-view d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 accent-text me-2"></i>Admin Management Dashboard</h4>
+          <p class="small sub-text mb-0">Logged in as <strong>hamzakhan@gmail.com</strong> — Real-time overview of listings, sales, accounts & activity.</p>
+        </div>
+        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" id="admin-logout-btn"><i class="bi bi-box-arrow-right me-1"></i> Logout Admin</button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-4" id="admin-kpi-row"></div>
+
+      <div class="row g-4">
+        <!-- Activity Feed -->
+        <div class="col-lg-5">
+          <div class="store-card p-3 h-100">
+            <h6 class="fw-bold accent-text mb-3"><i class="bi bi-activity me-1"></i> Live Activity Feed (Added / Sold / Accounts)</h6>
+            <div id="admin-activity-feed" class="d-flex flex-column gap-2" style="max-height: 360px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- Registered Accounts -->
+        <div class="col-lg-7">
+          <div class="store-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold accent-text mb-0"><i class="bi bi-people-fill me-1"></i> Registered & Active Accounts</h6>
+              <span class="tiny sub-text" id="admin-acc-summary"></span>
+            </div>
+            <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+              <table class="table table-sm align-middle admin-table mb-0">
+                <thead><tr><th>Name / Email</th><th>Role</th><th>Created</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="admin-accounts-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Listings Inventory -->
+        <div class="col-12">
+          <div class="store-card p-3">
+            <h6 class="fw-bold accent-text mb-2"><i class="bi bi-box-seam-fill me-1"></i> All Store Listings (Manage Inventory)</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle admin-table mb-0">
+                <thead><tr><th>Title</th><th>Game</th><th>Type</th><th>Seller</th><th>Price (PKR)</th><th class="text-end">Action</th></tr></thead>
+                <tbody id="admin-listings-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GAME INFO MODAL (opens when a tile is clicked) -->
+  <div class="modal fade" id="gameModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content store-card">
+        <div class="game-hero" id="game-hero">
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <div class="game-hero-title">
+            <h3 class="fw-bold mb-0" id="game-title"></h3>
+            <div class="small accent-text fw-bold" id="game-tagline"></div>
+          </div>
+        </div>
+        <div class="modal-body" id="game-body"></div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-accent fw-bold w-100" id="game-shop-btn"><i class="bi bi-bag-check-fill me-1"></i> <span id="game-shop-label">Shop packs</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill accent-text me-2"></i>Escrow Checkout</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="checkout-form">
+          <div class="modal-body">
+            <div id="checkout-summary" class="p-3 rounded mb-3" style="background: var(--bg-surface-alt);"></div>
+            <label class="small fw-bold sub-text mb-2">1. Choose Local Payment Gateway</label>
+            <div class="d-flex flex-column gap-2 mb-3">
+              <label class="gateway-row"><input type="radio" name="gateway" value="JazzCash" checked /><span class="badge bg-danger">JazzCash</span> Mobile Wallet</label>
+              <label class="gateway-row"><input type="radio" name="gateway" value="EasyPaisa" /><span class="badge bg-success">EasyPaisa</span> Mobile Account</label>
+              <label class="gateway-row"><input type="radio" name="gateway" value="Raast Bank Transfer" /><span class="badge bg-primary">Raast</span> Instant Bank Transfer</label>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-7"><label class="tiny fw-bold sub-text">2. Mobile / Account Number</label><input type="text" id="pay-phone" class="form-control form-control-sm store-input" value="0300-1234567" placeholder="03XX-XXXXXXX" required /></div>
+              <div class="col-5"><label class="tiny fw-bold sub-text">3. 4-Digit MPIN / OTP</label><input type="password" id="pay-mpin" class="form-control form-control-sm store-input" value="2607" maxlength="4" placeholder="****" required /></div>
+            </div>
+            <div class="small p-2 rounded border border-success border-opacity-50"><i class="bi bi-lock-fill text-success me-1"></i> Funds remain locked in Escrow for 24h until you confirm delivery.</div>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25"><button type="submit" class="btn btn-accent fw-bold w-100">Authorize & Lock in Escrow</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT MODAL -->
+  <div class="modal fade" id="chatModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25"><h5 class="modal-title fw-bold" id="chat-header">Trade Chat</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div id="chat-messages" class="chat-area mb-3"></div>
+          <form id="chat-form" class="input-group">
+            <input type="text" id="chat-input" class="form-control store-input" placeholder="Message seller (timestamps logged)..." required />
+            <button class="btn btn-accent fw-bold" type="submit"><i class="bi bi-send-fill"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISPUTE MODAL -->
+  <div class="modal fade" id="disputeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25"><h5 class="modal-title fw-bold text-danger">Raise Dispute & Freeze Escrow</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="dispute-form">
+          <div class="modal-body">
+            <input type="hidden" id="dispute-order-id" />
+            <div class="mb-2"><label class="small sub-text">Reason</label>
+              <select id="dispute-reason" class="form-select store-input"><option>UC / Diamonds Not Credited to UID</option><option>Invalid Account Credentials / Already Redeemed Key</option></select></div>
+            <div class="mb-2"><label class="small sub-text">Screenshot / Screen-Recording Proof</label><input type="file" id="dispute-file" class="form-control store-input" required /></div>
+            <div><label class="small sub-text">Details</label><textarea id="dispute-notes" rows="2" class="form-control store-input" required></textarea></div>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25"><button type="submit" class="btn btn-danger fw-bold w-100">Submit Evidence & Freeze Escrow</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- RATING MODAL -->
+  <div class="modal fade" id="ratingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25"><h5 class="modal-title fw-bold"><i class="bi bi-star-fill text-warning me-2"></i>Rate Seller Experience</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="rating-form">
+          <div class="modal-body text-center">
+            <input type="hidden" id="rating-order-id" />
+            <p class="small sub-text mb-2">How was your delivery from <strong id="rating-seller-name" class="accent-text"></strong>?</p>
+            <div class="d-flex justify-content-center gap-2 mb-3" id="star-selector">
+              <i class="bi bi-star-fill star-btn selected" data-val="1"></i><i class="bi bi-star-fill star-btn selected" data-val="2"></i><i class="bi bi-star-fill star-btn selected" data-val="3"></i><i class="bi bi-star-fill star-btn selected" data-val="4"></i><i class="bi bi-star-fill star-btn selected" data-val="5"></i>
+            </div>
+            <textarea id="rating-comment" rows="2" class="form-control store-input" placeholder="Write a quick review..." required></textarea>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25"><button type="submit" class="btn btn-accent fw-bold w-100">Submit Review</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal fade" id="receiptModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25"><h5 class="modal-title fw-bold"><i class="bi bi-receipt-cutoff accent-text me-2"></i>Escrow Transaction Receipt</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="receipt-body"></div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print Receipt</button>
+          <button type="button" class="btn btn-sm btn-accent fw-bold" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE / VISITOR GATE & ACCOUNT MODAL -->
+  <div class="modal fade" id="roleModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content store-card">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill accent-text me-2"></i>Welcome to LootVault — Choose Your Role</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Step 1: Role Picker -->
+          <div id="role-picker-panel">
+            <p class="small sub-text text-center mb-3">Are you visiting as a <strong>Buyer</strong>, <strong>Verified Seller</strong>, or <strong>Admin</strong>?</p>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <div class="role-gate-card role-btn" data-role="Buyer">
+                  <div class="fs-1 mb-1">🎮</div>
+                  <div class="fw-bold">Buyer</div>
+                  <div class="tiny sub-text">Shop UC, Diamonds & confirm Escrow</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="role-gate-card role-btn" data-role="Verified Seller">
+                  <div class="fs-1 mb-1">🏪</div>
+                  <div class="fw-bold">Verified Seller</div>
+                  <div class="tiny sub-text">Publish & manage listings</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="role-gate-card" id="open-admin-login-btn">
+                  <div class="fs-1 mb-1">⚖️</div>
+                  <div class="fw-bold text-warning">Admin</div>
+                  <div class="tiny sub-text">Login to Management Dashboard</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Create Account Form -->
+            <div class="border-top border-secondary border-opacity-25 pt-3">
+              <div class="small fw-bold mb-2"><i class="bi bi-person-plus-fill accent-text me-1"></i> New here? Create a quick Buyer / Seller account</div>
+              <form id="register-account-form" class="row g-2 align-items-end">
+                <div class="col-md-4"><input type="text" id="reg-name" class="form-control form-control-sm store-input" placeholder="Full Name / Gamertag" required /></div>
+                <div class="col-md-4"><input type="email" id="reg-email" class="form-control form-control-sm store-input" placeholder="Email address" required /></div>
+                <div class="col-md-2">
+                  <select id="reg-role" class="form-select form-select-sm store-input">
+                    <option value="Buyer">Buyer</option>
+                    <option value="Verified Seller">Seller</option>
+                  </select>
+                </div>
+                <div class="col-md-2"><button type="submit" class="btn btn-sm btn-accent fw-bold w-100">Create</button></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Step 2: Admin Login Panel -->
+          <div id="admin-login-panel" class="d-none">
+            <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="back-to-roles-btn"><i class="bi bi-arrow-left me-1"></i> Back to Role Selection</button>
+            <h6 class="fw-bold mb-2"><i class="bi bi-key-fill accent-text me-1"></i> Admin Sign In</h6>
+            <form id="admin-login-form" class="d-flex flex-column gap-2">
+              <div>
+                <label class="tiny sub-text">Admin Email</label>
+                <input type="email" id="admin-email-input" class="form-control store-input" placeholder="hamzakhan@gmail.com" required />
+              </div>
+              <div>
+                <label class="tiny sub-text">Password</label>
+                <input type="password" id="admin-password-input" class="form-control store-input" placeholder="Enter password" required />
+              </div>
+              <div id="admin-login-error" class="small text-danger d-none"><i class="bi bi-exclamation-circle me-1"></i>Invalid email or password.</div>
+              <button type="submit" class="btn btn-accent fw-bold mt-2">Sign In to Admin Dashboard</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="liveToast" class="toast align-items-center store-card border-success" role="alert">
+      <div class="d-flex"><div class="toast-body fw-semibold" id="toast-message">Action completed!</div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button></div>
+    </div>
+  </div>
+
+  <footer class="py-3 text-center sub-text border-top border-secondary border-opacity-25 mt-auto">
+    <small><strong>LootVault</strong> | Developed by <strong>Muhammad Hamza Khan</strong> (Roll No: BSEE-26076)</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = "lootvault_state_v3";
+    const ADMIN_EMAIL = "hamzakhan@gmail.com";
+    const ADMIN_PASS = "12345678";
+
+    let currentRole = "Buyer";
+    let isAdminLoggedIn = false;
+    let selectedGame = "PUBG Mobile";
+    let activeItem = null;
+    let activeChatId = null;
+    let selectedStars = 5;
+
+    const GAMES = {
+      "PUBG Mobile": {
+        theme: "pubg", image: "",
+        tagline: "Battle royale • UC top-up",
+        currency: "UC (Unknown Cash)",
+        delivery: "1–5 min", region: "Global",
+        about: "A mobile battle royale where 100 players drop onto an island and fight to be the last squad standing. UC is the premium currency used for Royale Pass seasons, outfits, weapon skins and crate openings.",
+        features: ["Royale Pass", "Weapon skins", "Outfits", "Crates", "Prime / Prime Plus"],
+        needs: "Your numeric Player ID (found under your avatar → Basic tab).",
+        steps: ["Enter your Player UID and press Verify.", "Pick a UC pack below and open Escrow Checkout.", "Pay via JazzCash, EasyPaisa or Raast — PKR stays locked in Escrow.", "UC arrives on your UID. Confirm delivery to release funds."],
+        faq: [
+          ["Is my account safe?", "We only ever need your Player UID. Never share your password or login OTP with a seller."],
+          ["How fast is delivery?", "Most UID top-ups land within a few minutes. If not, open a dispute and funds stay frozen."],
+          ["Do bonus packs stack?", "First-purchase bonuses are applied by the game itself on eligible packs."]
+        ]
+      },
+      "Free Fire": {
+        theme: "freefire", image: "",
+        tagline: "Fast-paced survival • Diamonds",
+        currency: "Diamonds",
+        delivery: "1–3 min", region: "Pakistan / SEA",
+        about: "A quick 10-minute survival shooter built for mobile. Diamonds unlock the Booyah Pass, Mystery Shop, character bundles, emotes and weapon skins.",
+        features: ["Booyah Pass", "Mystery Shop", "Bundles", "Emotes", "Weekly Membership"],
+        needs: "Your Free Fire Player ID (shown on your profile screen).",
+        steps: ["Enter your Player UID and press Verify.", "Choose a Diamond pack and open Escrow Checkout.", "Authorize payment — funds are locked in Escrow.", "Diamonds appear in your account. Confirm to release."],
+        faq: [
+          ["Do I need to log out?", "No. Top-ups by UID are credited while you're offline or online."],
+          ["What if the wrong amount arrives?", "Raise a dispute with a screenshot; Escrow freezes until an admin reviews it."]
+        ]
+      },
+      "Valorant": {
+        theme: "valorant", image: "",
+        tagline: "Tactical 5v5 shooter • Valorant Points",
+        currency: "Valorant Points (VP)",
+        delivery: "Instant code", region: "Regional (AP/SEA)",
+        about: "A tactical 5v5 character-based shooter. Valorant Points are redeemed for weapon skins, battle pass tiers and agent unlocks. Codes are region-locked, so check the region before buying.",
+        features: ["Skins", "Battle Pass", "Agents", "Gift Codes"],
+        needs: "A Riot account in the matching region to redeem the code.",
+        steps: ["Choose a VP code that matches your region.", "Pay through Escrow Checkout.", "Receive the digital code in the order chat.", "Redeem it in the client, then confirm delivery."],
+        faq: [
+          ["Why is region important?", "VP codes only work on accounts in the same region they were issued for."],
+          ["Can I dispute an invalid code?", "Yes — attach a screenshot of the error and Escrow freezes."]
+        ]
+      },
+      "CS2": {
+        theme: "light", image: "",
+        tagline: "Competitive FPS • Steam keys",
+        currency: "Steam keys & Prime status",
+        delivery: "Instant key", region: "Global",
+        about: "A competitive tactical FPS on Steam. Prime status upgrades matchmaking quality and unlocks weekly drops.",
+        features: ["Prime Status", "Steam Keys"],
+        needs: "A Steam account to activate the key.",
+        steps: ["Pick the key you want.", "Pay via Escrow Checkout.", "Seller sends the key in chat.", "Activate on Steam, then confirm delivery."],
+        faq: [["Are keys global?", "Listings marked Global activate on any region's Steam account."]]
+      },
+      "All": {
+        theme: "pubg", image: "",
+        tagline: "Every game, one escrow-protected market",
+        currency: "UC • Diamonds • VP • Keys",
+        delivery: "Instant–5 min", region: "Mixed",
+        about: "Browse the complete LootVault catalog across all supported games. Every purchase is protected by the same 24-hour Escrow flow.",
+        features: ["PUBG Mobile", "Free Fire", "Valorant", "CS2"],
+        needs: "The Player ID or account for the game you are buying for.",
+        steps: ["Pick a game or browse everything.", "Verify your UID.", "Pay into Escrow.", "Confirm delivery to release funds."],
+        faq: [["Is Escrow the same for every game?", "Yes. Funds are locked for 24h and only released when you confirm or the timer ends."]]
+      }
+    };
+
+    const currencySVGs = {
+      UC: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon><text x="7.2" y="14.8" font-size="7" fill="currentColor" stroke="none" font-weight="bold">UC</text></svg>`,
+      Diamond: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"></polygon><line x1="2" y1="9" x2="22" y2="9"></line><line x1="12" y1="21" x2="8" y2="9"></line><line x1="12" y1="21" x2="16" y2="9"></line></svg>`,
+      VP: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
+      Key: `<i class="bi bi-key-fill fs-3"></i>`,
+      Account: `<i class="bi bi-person-badge-fill fs-3"></i>`
+    };
+
+    const defaultCatalog = [
+      { id: 1, game: "PUBG Mobile", type: "Currency", art: "UC", title: "60 UC", bonus: "", price: 280, seller: "LootVault Official", rating: 5.0, reviews: 420, desc: "Instant UID top-up under 60 seconds." },
+      { id: 2, game: "PUBG Mobile", type: "Currency", art: "UC", title: "300 + 25 UC", bonus: "+25 Bonus", price: 1380, seller: "ProKeys_PK", rating: 4.9, reviews: 185, desc: "Royale Pass pack. Direct UID delivery." },
+      { id: 3, game: "PUBG Mobile", type: "Currency", art: "UC", title: "600 + 60 UC", bonus: "+60 Bonus", price: 2750, seller: "ProKeys_PK", rating: 4.9, reviews: 185, desc: "Elite Pass Plus pack with video proof." },
+      { id: 4, game: "PUBG Mobile", type: "Account", art: "Account", title: "Glacier M416 Lv.4 Account", bonus: "Full Access", price: 18500, seller: "AceAccounts", rating: 4.8, reviews: 64, desc: "Conqueror frame + M416 Glacier. Escrow protected." },
+      { id: 5, game: "Free Fire", type: "Currency", art: "Diamond", title: "100 + 10 Diamonds", bonus: "+10% Bonus", price: 260, seller: "FF_TopupPK", rating: 4.9, reviews: 210, desc: "Instant Free Fire UID top-up." },
+      { id: 6, game: "Free Fire", type: "Currency", art: "Diamond", title: "520 + 52 Diamonds", bonus: "+52 Bonus", price: 1290, seller: "FF_TopupPK", rating: 4.9, reviews: 210, desc: "Booyah Pass & Mystery Shop bundle." },
+      { id: 7, game: "Free Fire", type: "Currency", art: "Diamond", title: "1060 + 106 Diamonds", bonus: "+106 Bonus", price: 2550, seller: "LootVault Official", rating: 5.0, reviews: 312, desc: "Instant delivery via UID." },
+      { id: 8, game: "Valorant", type: "Currency", art: "VP", title: "1000 Valorant Points", bonus: "Instant PIN", price: 2600, seller: "VanguardVault", rating: 4.9, reviews: 98, desc: "AP/SEA digital code." },
+      { id: 9, game: "CS2", type: "Key", art: "Key", title: "CS2 Prime Status Global Key", bonus: "Steam Key", price: 4100, seller: "ProKeys_PK", rating: 4.9, reviews: 185, desc: "Global Steam activation key for Prime matchmaking." }
+    ];
+
+    const defaultOrders = [{
+      id: "LV-8410", title: "600 + 60 UC (PUBG Mobile)", uid: "5148293041", seller: "ProKeys_PK", price: 2750,
+      gateway: "JazzCash (0300-1234567)", createdAt: Date.now(), status: "In Escrow", rated: false,
+      messages: [
+        { sender: "System", time: "11:02 AM", text: "PKR 2,750 locked in Escrow via JazzCash." },
+        { sender: "ProKeys_PK", time: "11:03 AM", text: "UC credited to UID 5148293041! Please verify and release." }
+      ]
+    }];
+
+    const defaultUsers = [
+      { id: "U-1", name: "Hamza Khan", email: "hamzakhan@gmail.com", role: "Admin", status: "Active", createdAt: "2026-12-01" },
+      { id: "U-2", name: "ProKeys_PK", email: "prokeys@lootvault.pk", role: "Verified Seller", status: "Active", createdAt: "2026-12-05" },
+      { id: "U-3", name: "FF_TopupPK", email: "fftopup@lootvault.pk", role: "Verified Seller", status: "Active", createdAt: "2026-12-08" },
+      { id: "U-4", name: "Ali_OP", email: "ali.op@gmail.com", role: "Buyer", status: "Active", createdAt: "2026-12-12" },
+      { id: "U-5", name: "Zain_Gamer", email: "zain@gmail.com", role: "Buyer", status: "Active", createdAt: "2026-12-16" }
+    ];
+
+    const defaultActivity = [
+      { time: "11:02 AM", type: "Sale", text: "Order LV-8410 placed: 600 + 60 UC (PKR 2,750) locked in Escrow." },
+      { time: "10:40 AM", type: "Account", text: "New Buyer account created: Zain_Gamer (zain@gmail.com)." },
+      { time: "09:15 AM", type: "Listing", text: "Listing added: CS2 Prime Status Global Key by ProKeys_PK." }
+    ];
+
+    let catalog = [], orders = [], disputes = [], users = [], activityLog = [];
+    let checkoutModal, chatModal, disputeModal, ratingModal, receiptModal, gameModal, roleModal, toastInstance;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        catalog = parsed.catalog || JSON.parse(JSON.stringify(defaultCatalog));
+        orders = parsed.orders || JSON.parse(JSON.stringify(defaultOrders));
+        disputes = parsed.disputes || [];
+        users = parsed.users || JSON.parse(JSON.stringify(defaultUsers));
+        activityLog = parsed.activityLog || JSON.parse(JSON.stringify(defaultActivity));
+      } else {
+        catalog = JSON.parse(JSON.stringify(defaultCatalog));
+        orders = JSON.parse(JSON.stringify(defaultOrders));
+        disputes = [];
+        users = JSON.parse(JSON.stringify(defaultUsers));
+        activityLog = JSON.parse(JSON.stringify(defaultActivity));
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ catalog, orders, disputes, users, activityLog }));
+    }
+    function logActivity(type, text) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      activityLog.unshift({ time, type, text });
+      if (activityLog.length > 50) activityLog.pop();
+      saveState();
+      if (isAdminLoggedIn) renderAdminDashboard();
+    }
+    function showToast(msg) { document.getElementById("toast-message").textContent = msg; toastInstance.show(); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      checkoutModal = new bootstrap.Modal(document.getElementById("checkoutModal"));
+      chatModal = new bootstrap.Modal(document.getElementById("chatModal"));
+      disputeModal = new bootstrap.Modal(document.getElementById("disputeModal"));
+      ratingModal = new bootstrap.Modal(document.getElementById("ratingModal"));
+      receiptModal = new bootstrap.Modal(document.getElementById("receiptModal"));
+      gameModal = new bootstrap.Modal(document.getElementById("gameModal"));
+      roleModal = new bootstrap.Modal(document.getElementById("roleModal"));
+      toastInstance = new bootstrap.Toast(document.getElementById("liveToast"));
+
+      applyCustomImages();
+      renderStore(); renderOrders(); renderDisputes(); renderAdminDashboard(); initEvents();
+      setInterval(updateCountdowns, 1000);
+
+      // Ask visitor whether they are Admin, Seller, or Buyer on load
+      roleModal.show();
+    });
+
+    function applyCustomImages() {
+      document.querySelectorAll(".banner-cover[data-cover]").forEach(cover => {
+        const g = GAMES[cover.dataset.cover];
+        if (g && g.image) {
+          const svg = cover.querySelector("svg");
+          if (svg) svg.remove();
+          const img = document.createElement("img");
+          img.src = g.image; img.alt = cover.dataset.cover;
+          cover.appendChild(img);
+        }
+      });
+    }
+
+    function updateCountdowns() {
+      document.querySelectorAll(".escrow-timer").forEach(el => {
+        const diff = Math.max(0, Number(el.dataset.created) + 86400000 - Date.now());
+        const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        el.textContent = `${h}h:${m}m:${s}s`;
+      });
+    }
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      document.querySelectorAll(".theme-dot").forEach(d => d.classList.toggle("active", d.dataset.setTheme === t));
+    }
+
+    /* ---------- ADMIN DASHBOARD ---------- */
+    function renderAdminDashboard() {
+      const totalItems = catalog.length;
+      const totalOrders = orders.length;
+      const inEscrow = orders.filter(o => o.status === "In Escrow").length;
+      const totalRevenue = orders.reduce((sum, o) => sum + Number(o.price || 0), 0);
+      const totalUsers = users.length;
+      const activeUsers = users.filter(u => u.status === "Active").length;
+      const openDisputes = disputes.filter(d => d.status === "Open").length;
+
+      document.getElementById("admin-kpi-row").innerHTML = `
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-box-seam"></i></div><div class="tiny sub-text">Items Listed</div><div class="fs-4 fw-bold">${totalItems}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-bag-check"></i></div><div class="tiny sub-text">Items Sold</div><div class="fs-4 fw-bold">${totalOrders}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-cash-stack"></i></div><div class="tiny sub-text">Total Volume</div><div class="fs-5 fw-bold accent-text">PKR ${totalRevenue.toLocaleString()}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-people"></i></div><div class="tiny sub-text">Total Accounts</div><div class="fs-4 fw-bold">${totalUsers}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-person-check"></i></div><div class="tiny sub-text">Active Accounts</div><div class="fs-4 fw-bold text-success">${activeUsers}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="kpi-card"><div class="kpi-icon mb-2"><i class="bi bi-shield-exclamation"></i></div><div class="tiny sub-text">Open Disputes</div><div class="fs-4 fw-bold ${openDisputes > 0 ? "text-danger" : ""}">${openDisputes}</div><div class="tiny sub-text">${inEscrow} in Escrow</div></div></div>
+      `;
+
+      document.getElementById("admin-activity-feed").innerHTML = activityLog.map(a => `
+        <div class="activity-item">
+          <div class="d-flex justify-content-between tiny sub-text">
+            <span class="badge accent-badge">${esc(a.type)}</span>
+            <span>${esc(a.time)}</span>
+          </div>
+          <div class="small mt-1">${esc(a.text)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("admin-acc-summary").textContent = `${activeUsers} Active / ${totalUsers} Total`;
+      document.getElementById("admin-accounts-tbody").innerHTML = users.map(u => `
+        <tr>
+          <td><div class="fw-bold small">${esc(u.name)}</div><div class="tiny sub-text">${esc(u.email)}</div></td>
+          <td><span class="badge bg-secondary">${esc(u.role)}</span></td>
+          <td class="tiny sub-text">${esc(u.createdAt)}</td>
+          <td><span class="badge ${u.status === "Active" ? "bg-success" : "bg-danger"}">${esc(u.status)}</span></td>
+          <td class="text-end">
+            ${u.email === ADMIN_EMAIL ? '<span class="tiny sub-text">Owner</span>' : `<button class="btn btn-sm btn-outline-warning py-0 px-2" onclick="toggleUserStatus('${u.id}')">${u.status === "Active" ? "Suspend" : "Activate"}</button>`}
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("admin-listings-tbody").innerHTML = catalog.map(item => `
+        <tr>
+          <td class="fw-bold small">${esc(item.title)}</td>
+          <td class="tiny">${esc(item.game)}</td>
+          <td class="tiny">${esc(item.type)}</td>
+          <td class="tiny sub-text">${esc(item.seller)}</td>
+          <td class="fw-bold accent-text small">PKR ${item.price.toLocaleString()}</td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="adminRemoveListing(${item.id})"><i class="bi bi-trash"></i></button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.toggleUserStatus = function (id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      u.status = u.status === "Active" ? "Suspended" : "Active";
+      logActivity("Account", `Account ${u.name} status changed to ${u.status}.`);
+      saveState(); renderAdminDashboard(); showToast(`${u.name} is now ${u.status}.`);
+    };
+
+    window.adminRemoveListing = function (id) {
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+      catalog = catalog.filter(x => x.id !== id);
+      logActivity("Listing", `Admin removed listing: ${item.title} (${item.game}).`);
+      saveState(); renderStore(); renderAdminDashboard(); showToast(`Removed "${item.title}"`);
+    };
+
+    /* ---------- GAME INFO PANEL ---------- */
+    function openGameInfo(gameName) {
+      const g = GAMES[gameName];
+      if (!g) return;
+      const items = gameName === "All" ? catalog : catalog.filter(i => i.game === gameName);
+      const minPrice = items.length ? Math.min(...items.map(i => i.price)) : 0;
+
+      const hero = document.getElementById("game-hero");
+      hero.querySelectorAll("svg, img").forEach(n => n.remove());
+      if (g.image) {
+        const img = document.createElement("img"); img.src = g.image; img.alt = gameName;
+        hero.prepend(img);
+      } else {
+        const tileSvg = document.querySelector(`.game-banner[data-game="${gameName}"] svg`);
+        if (tileSvg) hero.prepend(tileSvg.cloneNode(true));
+        else hero.style.background = "linear-gradient(135deg,#1e293b,#475569)";
+      }
+      document.getElementById("game-title").textContent = gameName === "All" ? "All Games & Keys" : gameName;
+      document.getElementById("game-tagline").textContent = g.tagline;
+      document.getElementById("game-shop-label").textContent = gameName === "All" ? "Browse full catalog" : `Shop ${gameName} packs`;
+
+      const topPacks = items.slice(0, 4).map(i => `
+        <div class="mini-pack mb-2" data-pack="${i.id}">
+          <div><div class="fw-bold small">${esc(i.title)}</div><div class="tiny sub-text">${esc(i.game)} • ${esc(i.seller)}</div></div>
+          <div class="fw-bold accent-text">PKR ${i.price.toLocaleString()}</div>
+        </div>`).join("");
+
+      document.getElementById("game-body").innerHTML = `
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3"><div class="stat-chip"><div class="tiny sub-text">Delivery</div><div class="v">${esc(g.delivery)}</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-chip"><div class="tiny sub-text">Region</div><div class="v">${esc(g.region)}</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-chip"><div class="tiny sub-text">Listings</div><div class="v">${items.length}</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-chip"><div class="tiny sub-text">From</div><div class="v">PKR ${minPrice.toLocaleString()}</div></div></div>
+        </div>
+        <h6 class="fw-bold accent-text">About</h6>
+        <p class="small sub-text">${esc(g.about)}</p>
+        <div class="mb-3">${g.features.map(f => `<span class="feature-tag">${esc(f)}</span>`).join("")}</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <h6 class="fw-bold accent-text">How to top up</h6>
+            ${g.steps.map((s, i) => `<div class="step-item"><div class="step-num">${i + 1}</div><div class="small">${esc(s)}</div></div>`).join("")}
+            <div class="small p-2 rounded mt-2" style="background: var(--bg-surface-alt);"><strong>You need:</strong> ${esc(g.needs)}</div>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-bold accent-text">Popular packs</h6>
+            ${topPacks || '<div class="small sub-text">No listings yet.</div>'}
+            <div class="tiny sub-text mt-1">Currency: ${esc(g.currency)}</div>
+          </div>
+        </div>
+        <h6 class="fw-bold accent-text mt-3">FAQ</h6>
+        <div class="accordion" id="faqAcc">
+          ${g.faq.map((f, i) => `
+            <div class="accordion-item">
+              <h2 class="accordion-header"><button class="accordion-button collapsed faq-q" type="button" data-bs-toggle="collapse" data-bs-target="#faq${i}">${esc(f[0])}</button></h2>
+              <div id="faq${i}" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">${esc(f[1])}</div></div>
+            </div>`).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll("#game-body .mini-pack").forEach(el => {
+        el.addEventListener("click", () => {
+          gameModal.hide();
+          setTimeout(() => openCheckout(Number(el.dataset.pack)), 250);
+        });
+      });
+      gameModal.show();
+    }
+
+    function selectGame(gameName, openInfo) {
+      document.querySelectorAll(".game-banner").forEach(b => b.classList.toggle("active", b.dataset.game === gameName));
+      selectedGame = gameName;
+      const g = GAMES[gameName];
+      if (g) applyTheme(g.theme);
+      renderStore();
+      if (openInfo) openGameInfo(gameName);
+    }
+
+    /* ---------- STORE ---------- */
+    function renderStore() {
+      const grid = document.getElementById("store-grid");
+      const cat = document.getElementById("category-select").value;
+      const query = document.getElementById("search-input").value.toLowerCase().trim();
+      const maxBudget = Number(document.getElementById("budget-range").value);
+      document.getElementById("grid-heading").textContent = selectedGame === "All" ? "All games" : `${selectedGame} packs`;
+
+      const items = catalog.filter(item => {
+        const matchGame = selectedGame === "All" || item.game === selectedGame;
+        const matchCat = cat === "All" || item.type === cat;
+        const matchQuery = !query || item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query) || item.game.toLowerCase().includes(query);
+        return matchGame && matchCat && matchQuery && item.price <= maxBudget;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-12"><div class="store-card p-4 text-center sub-text">No packs or accounts match your filter criteria.</div></div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="uc-pack-card" onclick="openCheckout(${item.id})">
+            ${item.bonus ? `<span class="pack-ribbon">${esc(item.bonus)}</span>` : ""}
+            <div>
+              <div class="pack-artwork">${currencySVGs[item.art] || currencySVGs.UC}</div>
+              <div class="tiny fw-bold text-uppercase accent-text mb-1">${esc(item.game)} • ${esc(item.type)}</div>
+              <h5 class="fw-bold mb-1">${esc(item.title)}</h5>
+              <p class="small sub-text mb-3">${esc(item.desc)}</p>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between tiny sub-text border-top border-secondary border-opacity-25 pt-2 mb-2">
+                <span><i class="bi bi-patch-check-fill accent-text"></i> ${esc(item.seller)}</span>
+                <span><i class="bi bi-star-fill text-warning"></i> ${item.rating.toFixed(1)} (${item.reviews || 1})</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-5 accent-text">PKR ${item.price.toLocaleString()}</span>
+                <span class="btn btn-sm btn-accent fw-bold">Top Up</span>
+              </div>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    window.openCheckout = function (id) {
+      activeItem = catalog.find(x => x.id === id);
+      if (!activeItem) return;
+      const uid = document.getElementById("uid-input").value.trim() || "Not Entered";
+      document.getElementById("checkout-summary").innerHTML = `
+        <div class="d-flex justify-content-between">
+          <div>
+            <span class="badge accent-badge mb-1">${esc(activeItem.game)}</span>
+            <h6 class="fw-bold mb-1">${esc(activeItem.title)}</h6>
+            <div class="tiny sub-text">Player UID: <strong>${esc(uid)}</strong> • Seller: ${esc(activeItem.seller)}</div>
+          </div>
+          <div class="text-end"><div class="tiny sub-text">Escrow Lock</div><div class="fs-5 fw-bold accent-text">PKR ${activeItem.price.toLocaleString()}</div></div>
+        </div>`;
+      checkoutModal.show();
+    };
+
+    document.getElementById("checkout-form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!activeItem) return;
+      const gateway = document.querySelector('input[name="gateway"]:checked').value;
+      const phone = document.getElementById("pay-phone").value.trim();
+      const uid = document.getElementById("uid-input").value.trim() || "N/A";
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const newOrderId = "LV-" + Math.floor(1000 + Math.random() * 9000);
+      orders.unshift({
+        id: newOrderId,
+        title: `${activeItem.title} (${activeItem.game})`, uid, seller: activeItem.seller, price: activeItem.price,
+        gateway: `${gateway} (${phone})`, createdAt: Date.now(), status: "In Escrow", rated: false,
+        messages: [
+          { sender: "System", time, text: `PKR ${activeItem.price.toLocaleString()} authorized via ${gateway} (${phone}) & locked in Escrow.` },
+          { sender: activeItem.seller, time, text: `Order received for UID ${uid}. Delivering now!` }
+        ]
+      });
+      logActivity("Sale", `Order ${newOrderId} placed: ${activeItem.title} (PKR ${activeItem.price.toLocaleString()}) via ${gateway}.`);
+      saveState(); checkoutModal.hide(); renderOrders(); switchView("view-orders");
+      showToast(`PKR ${activeItem.price.toLocaleString()} locked in Escrow!`);
+    });
+
+    function renderOrders() {
+      document.getElementById("badge-orders").textContent = orders.length;
+      document.getElementById("orders-wrapper").innerHTML = orders.map(o => `
+        <div class="store-card p-3">
+          <div class="row align-items-center g-2">
+            <div class="col-md-5">
+              <div class="tiny sub-text"><a href="#" class="accent-text fw-bold text-decoration-none" onclick="openReceipt('${o.id}'); return false;">${o.id}</a> • ${esc(o.gateway)}</div>
+              <h6 class="fw-bold mb-1">${esc(o.title)}</h6>
+              <div class="tiny sub-text">UID: <strong>${esc(o.uid)}</strong> • Seller: ${esc(o.seller)} • <strong class="accent-text">PKR ${o.price.toLocaleString()}</strong></div>
+            </div>
+            <div class="col-md-3">
+              <span class="badge ${o.status === "In Escrow" ? "bg-warning text-dark" : o.status.includes("Disputed") ? "bg-danger" : "bg-success"} px-3 py-2">${o.status}</span>
+              ${o.status === "In Escrow" ? `<div class="mt-1"><span class="timer-pill"><i class="bi bi-clock"></i> Auto-Release: <span class="escrow-timer" data-created="${o.createdAt || Date.now()}">23h:59m:59s</span></span></div>` : ""}
+            </div>
+            <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+              <button class="btn btn-sm btn-outline-secondary" onclick="openReceipt('${o.id}')" title="Receipt"><i class="bi bi-receipt"></i></button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="openChat('${o.id}')"><i class="bi bi-chat-dots"></i> Chat (${o.messages.length})</button>
+              ${o.status === "In Escrow" ? `
+                <button class="btn btn-sm btn-accent fw-bold" onclick="releaseFunds('${o.id}')">Confirm Delivery</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="openDispute('${o.id}')">Dispute</button>` : ""}
+              ${o.status === "Completed (Released)" && !o.rated ? `<button class="btn btn-sm btn-outline-warning" onclick="openRating('${o.id}')"><i class="bi bi-star-fill"></i> Rate Seller</button>` : ""}
+            </div>
+          </div>
+        </div>`).join("");
+      updateCountdowns();
+    }
+
+    window.openReceipt = function (id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("receipt-body").innerHTML = `
+        <div class="p-3 rounded border border-secondary border-opacity-25" style="background: var(--bg-surface-alt);">
+          <div class="d-flex justify-content-between border-bottom border-secondary border-opacity-25 pb-2 mb-2">
+            <span class="fw-bold">Order ID: ${o.id}</span><span class="badge accent-badge">${o.status}</span>
+          </div>
+          <div class="small mb-1"><strong>Item:</strong> ${esc(o.title)}</div>
+          <div class="small mb-1"><strong>Recipient UID:</strong> ${esc(o.uid)}</div>
+          <div class="small mb-1"><strong>Seller:</strong> ${esc(o.seller)}</div>
+          <div class="small mb-1"><strong>Payment Method:</strong> ${esc(o.gateway)}</div>
+          <div class="small mb-2"><strong>Escrow Amount:</strong> <span class="accent-text fw-bold">PKR ${o.price.toLocaleString()}</span></div>
+          <div class="tiny sub-text border-top border-secondary border-opacity-25 pt-2">Demo receipt • Escrow Ref #LV-${btoa(o.id).slice(0, 10)}</div>
+        </div>`;
+      receiptModal.show();
+    };
+
+    window.releaseFunds = function (id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = "Completed (Released)";
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      o.messages.push({ sender: "System", time, text: "Buyer verified delivery. Escrow funds released to seller." });
+      logActivity("Sale", `Escrow released for Order ${o.id} (PKR ${o.price.toLocaleString()} paid to ${o.seller}).`);
+      saveState(); renderOrders(); showToast("Delivery confirmed! Escrow funds released.");
+    };
+
+    window.openRating = function (id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("rating-order-id").value = o.id;
+      document.getElementById("rating-seller-name").textContent = o.seller;
+      selectedStars = 5; updateStarUI(5); ratingModal.show();
+    };
+    function updateStarUI(val) {
+      document.querySelectorAll(".star-btn").forEach(st => st.classList.toggle("selected", Number(st.dataset.val) <= val));
+    }
+
+    document.getElementById("rating-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const o = orders.find(x => x.id === document.getElementById("rating-order-id").value);
+      if (!o) return;
+      o.rated = true;
+      catalog.forEach(item => {
+        if (item.seller === o.seller) {
+          const prev = item.reviews || 1;
+          item.reviews = prev + 1;
+          item.rating = ((item.rating * prev) + selectedStars) / item.reviews;
+        }
+      });
+      saveState(); ratingModal.hide(); e.target.reset(); renderStore(); renderOrders();
+      showToast(`Submitted ${selectedStars}-Star review for ${o.seller}!`);
+    });
+
+    window.openChat = function (id) {
+      activeChatId = id;
+      const o = orders.find(x => x.id === id);
+      document.getElementById("chat-header").textContent = `${o.id} — Chat with ${o.seller}`;
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = o.messages.map(m => `
+        <div class="chat-msg">
+          <div class="d-flex justify-content-between tiny sub-text"><strong>${esc(m.sender)}</strong><span>${m.time}</span></div>
+          <div>${esc(m.text)}</div>
+        </div>`).join("");
+      box.scrollTop = box.scrollHeight;
+      chatModal.show();
+    };
+
+    document.getElementById("chat-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      if (!inp.value.trim() || !activeChatId) return;
+      const o = orders.find(x => x.id === activeChatId);
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      o.messages.push({ sender: currentRole, time, text: inp.value.trim() });
+      inp.value = ""; saveState(); openChat(activeChatId); renderOrders();
+    });
+
+    window.openDispute = function (id) { document.getElementById("dispute-order-id").value = id; disputeModal.show(); };
+
+    document.getElementById("dispute-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const oid = document.getElementById("dispute-order-id").value;
+      const o = orders.find(x => x.id === oid);
+      o.status = "Disputed (Frozen)";
+      const f = document.getElementById("dispute-file").files[0];
+      const ticket = "DSP-" + Math.floor(100 + Math.random() * 900);
+      disputes.unshift({
+        ticket, orderId: oid, title: o.title,
+        reason: document.getElementById("dispute-reason").value,
+        notes: document.getElementById("dispute-notes").value,
+        proof: f ? f.name : "screenshot_proof.png", status: "Open"
+      });
+      logActivity("Dispute", `Dispute ${ticket} raised on Order ${oid}. Escrow frozen.`);
+      saveState(); disputeModal.hide(); e.target.reset(); renderOrders(); renderDisputes();
+      switchView("view-disputes"); showToast("Escrow frozen! Dispute ticket sent to Admin.");
+    });
+
+    function renderDisputes() {
+      document.getElementById("badge-disputes").textContent = disputes.filter(d => d.status === "Open").length;
+      const wrap = document.getElementById("disputes-wrapper");
+      if (disputes.length === 0) {
+        wrap.innerHTML = `<div class="store-card p-4 text-center sub-text">No disputes reported. Escrow shield is healthy.</div>`;
+        return;
+      }
+      wrap.innerHTML = disputes.map(d => `
+        <div class="store-card p-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <div class="tiny sub-text">${d.ticket} • Order ${d.orderId} • Proof: <strong>${esc(d.proof)}</strong></div>
+              <h6 class="fw-bold mb-1">${esc(d.title)} — ${esc(d.reason)}</h6>
+              <div class="small sub-text">"${esc(d.notes)}"</div>
+            </div>
+            <div>
+              ${d.status === "Open"
+                ? (currentRole === "Admin"
+                    ? `<button class="btn btn-sm btn-accent fw-bold me-1" onclick="resolveDispute('${d.ticket}','Refunded')">Refund Buyer</button>
+                       <button class="btn btn-sm btn-outline-secondary" onclick="resolveDispute('${d.ticket}','Released')">Pay Seller</button>`
+                    : `<span class="badge bg-danger">Login as Admin to Resolve</span>`)
+                : `<span class="badge bg-success">${d.status}</span>`}
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    window.resolveDispute = function (ticket, res) {
+      const d = disputes.find(x => x.ticket === ticket);
+      d.status = res;
+      const o = orders.find(x => x.id === d.orderId);
+      if (o) o.status = res;
+      logActivity("Dispute", `Admin resolved dispute ${ticket}: ${res}.`);
+      saveState(); renderDisputes(); renderOrders(); showToast(`Dispute ${ticket} resolved: ${res}`);
+    };
+
+    document.getElementById("kyc-form").addEventListener("submit", e => {
+      e.preventDefault();
+      document.getElementById("kyc-status-badge").textContent = "Verified ✓";
+      showToast("Seller KYC document verified!");
+    });
+
+    document.getElementById("seller-form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (currentRole !== "Verified Seller" && currentRole !== "Admin") {
+        showToast("Switch role to 'Verified Seller' in top-right first!");
+        return;
+      }
+      const game = document.getElementById("new-game").value;
+      const type = document.getElementById("new-type").value;
+      const title = document.getElementById("new-title").value;
+      const price = Number(document.getElementById("new-price").value);
+      const seller = document.getElementById("kyc-store-name").value.trim() || "ProKeys_PK";
+      const art = type === "Account" ? "Account" : type === "Key" ? "Key" : game === "Free Fire" ? "Diamond" : game === "Valorant" ? "VP" : "UC";
+      catalog.unshift({
+        id: Date.now(), game, type, art, title,
+        bonus: document.getElementById("new-bonus").value,
+        price, seller, rating: 5.0, reviews: 1,
+        desc: document.getElementById("new-desc").value
+      });
+      logActivity("Listing", `New item added: ${title} (${game}) at PKR ${price.toLocaleString()} by ${seller}.`);
+      saveState(); e.target.reset(); renderStore(); switchView("view-store");
+      showToast("Listing published to Top-Up Store!");
+    });
+
+    function switchView(id) {
+      document.querySelectorAll(".app-view").forEach(v => v.classList.add("d-none"));
+      document.getElementById(id).classList.remove("d-none");
+      document.querySelectorAll("#nav-tabs .nav-link").forEach(n => n.classList.toggle("active", n.dataset.view === id));
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById("active-role-text").textContent = role;
+      isAdminLoggedIn = (role === "Admin");
+      document.getElementById("admin-nav-item").classList.toggle("d-none", !isAdminLoggedIn);
+      renderDisputes();
+      if (isAdminLoggedIn) {
+        renderAdminDashboard();
+        switchView("view-admin");
+      } else {
+        switchView("view-store");
+      }
+    }
+
+    function initEvents() {
+      document.querySelectorAll("#nav-tabs .nav-link").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+      document.querySelectorAll(".theme-dot").forEach(dot => dot.addEventListener("click", () => applyTheme(dot.dataset.setTheme)));
+
+      document.querySelectorAll(".game-banner").forEach(banner => {
+        const go = () => selectGame(banner.dataset.game, true);
+        banner.addEventListener("click", go);
+        banner.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+
+      document.getElementById("open-game-info-btn").addEventListener("click", () => openGameInfo(selectedGame));
+      document.getElementById("game-shop-btn").addEventListener("click", () => {
+        gameModal.hide();
+        document.getElementById("store-grid").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("category-select").addEventListener("change", renderStore);
+      document.getElementById("search-input").addEventListener("input", renderStore);
+      document.getElementById("budget-range").addEventListener("input", e => {
+        document.getElementById("budget-label").textContent = Number(e.target.value).toLocaleString();
+        renderStore();
+      });
+
+      document.getElementById("check-uid-btn").addEventListener("click", () => {
+        const uid = document.getElementById("uid-input").value.trim();
+        if (uid.length >= 6) {
+          document.getElementById("uid-badge").textContent = `IGN: Player_${uid.slice(-4)} (Verified ✓)`;
+          showToast(`UID ${uid} verified!`);
+        } else {
+          document.getElementById("uid-badge").textContent = "Invalid UID";
+        }
+      });
+
+      document.querySelectorAll(".star-btn").forEach(st => st.addEventListener("click", () => {
+        selectedStars = Number(st.dataset.val); updateStarUI(selectedStars);
+      }));
+
+      // Buyer & Seller role selection
+      document.querySelectorAll(".role-btn").forEach(btn => btn.addEventListener("click", () => {
+        const role = btn.dataset.role;
+        setRole(role);
+        roleModal.hide();
+        showToast(`Entered as ${role}`);
+      }));
+
+      // Open Admin Login Panel
+      document.getElementById("open-admin-login-btn").addEventListener("click", () => {
+        document.getElementById("role-picker-panel").classList.add("d-none");
+        document.getElementById("admin-login-panel").classList.remove("d-none");
+        document.getElementById("admin-login-error").classList.add("d-none");
+      });
+
+      // Back to Role Picker
+      document.getElementById("back-to-roles-btn").addEventListener("click", () => {
+        document.getElementById("admin-login-panel").classList.add("d-none");
+        document.getElementById("role-picker-panel").classList.remove("d-none");
+      });
+
+      // Admin Login Submit
+      document.getElementById("admin-login-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const email = document.getElementById("admin-email-input").value.trim().toLowerCase();
+        const pass = document.getElementById("admin-password-input").value;
+        if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+          logActivity("Admin", "Admin signed in (hamzakhan@gmail.com).");
+          setRole("Admin");
+          roleModal.hide();
+          document.getElementById("admin-login-panel").classList.add("d-none");
+          document.getElementById("role-picker-panel").classList.remove("d-none");
+          e.target.reset();
+          showToast("Welcome back, Admin Hamza!");
+        } else {
+          document.getElementById("admin-login-error").classList.remove("d-none");
+        }
+      });
+
+      // Admin Logout
+      document.getElementById("admin-logout-btn").addEventListener("click", () => {
+        setRole("Buyer");
+        showToast("Logged out of Admin Dashboard.");
+      });
+
+      // Register New Account
+      document.getElementById("register-account-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const role = document.getElementById("reg-role").value;
+        const createdAt = new Date().toISOString().slice(0, 10);
+        users.unshift({ id: "U-" + Date.now(), name, email, role, status: "Active", createdAt });
+        logActivity("Account", `New ${role} account created: ${name} (${email}).`);
+        saveState();
+        e.target.reset();
+        setRole(role);
+        roleModal.hide();
+        showToast(`Account created! Welcome, ${name}.`);
+      });
+
+      document.getElementById("reset-demo-btn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        loadState(); renderStore(); renderOrders(); renderDisputes(); renderAdminDashboard();
+        showToast("Demo data reset to default!");
+      });
+    }
+  </script>
+</body>
+</html>
